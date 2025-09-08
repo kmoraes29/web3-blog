@@ -9,13 +9,24 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@emotion/css": "^11.13.5",
+    "@openzeppelin/contracts": "^4.9.6",
+    "@walletconnect/web3-provider": "^1.8.0",
+    "easymde": "^2.20.0",
+    "ethers": "^5.8.0",
+    "hardhat": "^2.26.3",
+    "ipfs-http-client": "^50.1.2",
+    "next": "15.5.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.2"
+    "react-markdown": "^10.1.0",
+    "react-simplemde-editor": "^5.2.0",
+    "web3modal": "^1.9.12"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@nomicfoundation/hardhat-toolbox": "^2.0.2",
     "eslint": "^9",
-    "eslint-config-next": "15.5.2",
-    "@eslint/eslintrc": "^3"
+    "eslint-config-next": "15.5.2"
   }
 }
