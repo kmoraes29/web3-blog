@@ -15,8 +15,6 @@ import {
 import Blog from '../artifacts/contracts/Blog.sol/Blog.json'
 
 export default function Home(props) {
-  /* posts are fetched server side and passed in as props */
-  /* see getServerSideProps */
   const { posts } = props
   const account = useContext(AccountContext)
 
@@ -28,49 +26,38 @@ export default function Home(props) {
   return (
     <div>
       <div className={postList}>
-        {
-          /* map over the posts array and render a button with the post title */
-          posts.map((post, index) => (
-            <Link href={`/post/${post[2]}`} key={index}>
-              <a>
-                <div className={linkStyle}>
-                  <p className={postTitle}>{post[1]}</p>
-                  <div className={arrowContainer}>
-                  <img
-                      src='/right-arrow.svg'
-                      alt='Right arrow'
-                      className={smallArrow}
-                    />
-                  </div>
-                </div>
-              </a>
-            </Link>
-          ))
-        }
+        {posts.map((post, index) => (
+          <Link href={`/post/${post[2]}`} key={index}>
+            <div className={linkStyle}>
+              <p className={postTitle}>{post[1]}</p>
+              <div className={arrowContainer}>
+                <img
+                  src='/right-arrow.svg'
+                  alt='Right arrow'
+                  className={smallArrow}
+                />
+              </div>
+            </div>
+          </Link>
+        ))}
       </div>
       <div className={container}>
-        {
-          (account === ownerAddress) && posts && !posts.length && (
-            /* if the signed in user is the account owner, render a button */
-            /* to create the first post */
-            <button className={buttonStyle} onClick={navigate}>
-              Create your first post
-              <img
-                src='/right-arrow.svg'
-                alt='Right arrow'
-                className={arrow}
-              />
-            </button>
-          )
-        }
+        {(account === ownerAddress) && posts && !posts.length && (
+          <button className={buttonStyle} onClick={navigate}>
+            Create your first post
+            <img
+              src='/right-arrow.svg'
+              alt='Right arrow'
+              className={arrow}
+            />
+          </button>
+        )}
       </div>
     </div>
   )
 }
 
 export async function getServerSideProps() {
-  /* here we check to see the current environment variable */
-  /* and render a provider based on the environment we're in */
   let provider
   if (process.env.ENVIRONMENT === 'local') {
     provider = new ethers.providers.JsonRpcProvider()

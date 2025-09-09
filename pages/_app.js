@@ -1,6 +1,6 @@
-/* pages/__app.js */
+/* pages/_app.js */
 import '../styles/globals.css'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { css } from '@emotion/css'
 import { ethers } from 'ethers'
@@ -11,34 +11,57 @@ import { ownerAddress } from '../config'
 import 'easymde/dist/easymde.min.css'
 
 function MyApp({ Component, pageProps }) {
-  /* create local state to save account information after signin */
   const [account, setAccount] = useState(null)
-  /* web3Modal configuration for enabling wallet access */
-  async function getWeb3Modal() {
-    const web3Modal = new Web3Modal({
-      cacheProvider: false,
+  const [web3Modal, setWeb3Modal] = useState(null)
+
+  useEffect(() => {
+    const modal = new Web3Modal({
+      cacheProvider: true,   // remember previous connection
       providerOptions: {
         walletconnect: {
           package: WalletConnectProvider,
-          options: { 
+          options: {
             infuraId: "de39740245874013900e344f1e6e2849"
+
           },
         },
       },
     })
-    return web3Modal
-  }
+    setWeb3Modal(modal)
 
-  /* the connect function uses web3 modal to connect to the user's wallet */
-  async function connect() {
+    // Auto-connect if already cached
+    if (modal.cachedProvider) {
+      connect(modal)
+    }
+  }, [])
+
+  async function connect(modal = web3Modal) {
     try {
-      const web3Modal = await getWeb3Modal()
-      const connection = await web3Modal.connect()
+      const connection = await modal.connect()
       const provider = new ethers.providers.Web3Provider(connection)
-      const accounts = await provider.listAccounts()
-      setAccount(accounts[0])
+
+      // Explicitly request accounts
+      await provider.send("eth_requestAccounts", [])
+      const signer = provider.getSigner()
+      const address = await signer.getAddress()
+
+      setAccount(address)
+
+      // Listen for account/network changes
+      connection.on("accountsChanged", (accounts) => {
+        if (accounts.length > 0) {
+          setAccount(accounts[0])
+        } else {
+          setAccount(null)
+        }
+      })
+
+      connection.on("chainChanged", () => {
+        window.location.reload()
+      })
+
     } catch (err) {
-      console.log('error:', err)
+      console.log("error connecting:", err)
     }
   }
 
@@ -47,50 +70,36 @@ function MyApp({ Component, pageProps }) {
       <nav className={nav}>
         <div className={header}>
           <Link href="/">
-            <a>
-              <img
-                src='/logo.svg'
-                alt="React Logo"
-                style={{ width: '50px' }}
-              />
-            </a>
+            <img
+              src='/logo.svg'
+              alt="React Logo"
+              style={{ width: '50px' }}
+            />
           </Link>
           <Link href="/">
-            <a>
-              <div className={titleContainer}>
-                <h2 className={title}>Full Stack</h2>
-                <p className={description}>WEB3</p>
-              </div>
-            </a>
+            <div className={titleContainer}>
+              <h2 className={title}>Full Stack</h2>
+              <p className={description}>WEB3</p>
+            </div>
           </Link>
-          {
-            !account && (
-              <div className={buttonContainer}>
-                <button className={buttonStyle} onClick={connect}>Connect</button>
-              </div>
-            )
-          }
-          {
-            account && <p className={accountInfo}>{account}</p>
-          }
+          {!account && (
+            <div className={buttonContainer}>
+              <button className={buttonStyle} onClick={() => connect()}>
+                Connect
+              </button>
+            </div>
+          )}
+          {account && <p className={accountInfo}>{account}</p>}
         </div>
         <div className={linkContainer}>
-          <Link href="/" >
-            <a className={link}>
-              Home
-            </a>
+          <Link href="/" className={link}>
+            Home
           </Link>
-          {
-            /* if the signed in user is the contract owner, we */
-            /* show the nav link to create a new post */
-            (account === ownerAddress) && (
-              <Link href="/create-post">
-                <a className={link}>
-                  Create Post
-                </a>
-              </Link>
-            )
-          }
+          {(account === ownerAddress) && (
+            <Link href="/create-post" className={link}>
+              Create Post
+            </Link>
+          )}
         </div>
       </nav>
       <div className={container}>
